@@ -5,17 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ביספליט | BiSplit - חלוקת חשבון בקלות</title>
   <meta name="theme-color" content="#E05A36" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ביספליט" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tesseract.js v5 for built-in browser Hebrew+English OCR without API key -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: { sans: ['Rubik', 'sans-serif'] },
           colors: {
-            terracotta: { 50: '#FDF5F2', 100: '#FBE8E1', 200: '#F6CFC1', 500: '#E05A36', 600: '#C84826' },
+            terracotta: {
+              50: '#FDF5F2',
+              100: '#FBE8E1',
+              200: '#F6CFC1',
+              500: '#E05A36',
+              600: '#C84826',
+              700: '#A6381B',
+            },
             cream: '#FAF7F2',
             charcoal: '#23201E',
           }
@@ -24,186 +37,494 @@
     };
   </script>
   <style>
-    body { background-color: #FAF7F2; color: #23201E; font-family: 'Rubik', sans-serif; }
+    body {
+      background-color: #FAF7F2;
+      color: #23201E;
+      font-family: 'Rubik', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .receipt-edge {
+      background-image: radial-gradient(circle at 10px 0, transparent 6px, #ffffff 6.5px);
+      background-size: 20px 12px;
+      background-repeat: repeat-x;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- Dynamic PWA Manifest & Icon Setup -->
+  <script>
+    (function setupPWA() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <rect width="512" height="512" rx="112" fill="#E05A36"/>
+          <path d="M168 110 C220 92, 292 128, 344 110 L358 238 C306 256, 234 220, 182 238 Z" fill="#FAF7F2"/>
+          <line x1="205" y1="142" x2="310" y2="148" stroke="#E05A36" stroke-width="10" stroke-linecap="round"/>
+          <line x1="208" y1="174" x2="295" y2="178" stroke="#E05A36" stroke-width="10" stroke-linecap="round"/>
+          <line x1="212" y1="206" x2="275" y2="208" stroke="#E05A36" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="132" cy="272" r="24" fill="#23201E"/>
+          <path d="M104 420 L114 316 C116 302, 148 302, 152 316 L162 420 Z" fill="#23201E"/>
+          <path d="M138 318 L174 234" stroke="#23201E" stroke-width="18" stroke-linecap="round"/>
+          <circle cx="380" cy="272" r="24" fill="#23201E"/>
+          <path d="M350 420 L360 316 C364 302, 396 302, 398 316 L408 420 Z" fill="#23201E"/>
+          <path d="M374 318 L346 234" stroke="#23201E" stroke-width="18" stroke-linecap="round"/>
+          <circle cx="212" cy="306" r="21" fill="#23201E"/>
+          <path d="M188 420 L196 342 C198 330, 226 330, 228 342 L236 420 Z" fill="#23201E"/>
+          <circle cx="300" cy="306" r="21" fill="#23201E"/>
+          <path d="M276 420 L284 342 C286 330, 314 330, 316 342 L324 420 Z" fill="#23201E"/>
+        </svg>`;
+        const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgIcon)));
+        const linkIcon = document.createElement('link');
+        linkIcon.rel = 'apple-touch-icon';
+        linkIcon.href = iconUrl;
+        document.head.appendChild(linkIcon);
+
+        const manifest = {
+          name: 'ביספליט - חלוקת חשבון בקלות',
+          short_name: 'ביספליט',
+          start_url: window.location.pathname,
+          display: 'standalone',
+          background_color: '#FAF7F2',
+          theme_color: '#E05A36',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Header -->
   <header class="bg-charcoal text-cream sticky top-0 z-40 shadow-md">
     <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-3 cursor-pointer" onclick="window.goHome()">
-        <div class="w-10 h-10 rounded-xl bg-terracotta-500 flex items-center justify-center font-extrabold text-white">B</div>
+        <div class="w-10 h-10 rounded-xl bg-terracotta-500 flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-7 h-7" viewBox="0 0 100 100" fill="none">
+            <path d="M30 18 C42 14, 58 22, 70 18 L73 46 C61 50, 45 42, 33 46 Z" fill="#FAF7F2"/>
+            <circle cx="24" cy="54" r="5" fill="#23201E"/>
+            <path d="M18 86 L20 63 L28 63 L30 86 Z" fill="#23201E"/>
+            <path d="M26 64 L33 45" stroke="#23201E" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="76" cy="54" r="5" fill="#23201E"/>
+            <path d="M70 86 L72 63 L80 63 L82 86 Z" fill="#23201E"/>
+            <path d="M74 64 L68 45" stroke="#23201E" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="42" cy="60" r="4.5" fill="#23201E"/>
+            <path d="M37 86 L39 68 L45 68 L47 86 Z" fill="#23201E"/>
+            <circle cx="58" cy="60" r="4.5" fill="#23201E"/>
+            <path d="M53 86 L55 68 L61 68 L63 86 Z" fill="#23201E"/>
+          </svg>
+        </div>
         <div>
-          <h1 class="text-lg font-extrabold leading-none text-white">ביספליט <span class="text-terracotta-500 text-xs font-semibold">BiSplit</span></h1>
-          <p class="text-[11px] text-stone-300 mt-0.5">סורקים, מסמנים, סוגרים חשבון</p>
+          <h1 class="text-lg font-extrabold tracking-tight leading-none text-white">ביספליט <span class="text-terracotta-500 text-xs font-semibold">BiSplit</span></h1>
+          <p class="text-[11px] text-stone-300 mt-0.5">סריקת קבלות מובנית • חלוקה מהירה</p>
         </div>
       </div>
-      <button onclick="window.openSetupModal()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-stone-200">
-        הגדרות AI
-      </button>
+
+      <div class="flex items-center gap-2">
+        <span id="ocrEngineBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-white/10 text-stone-200 font-medium">
+          OCR מובנה
+        </span>
+        <button type="button" onclick="window.openSetupModal()" title="הגדרות מתקדמות (AI / Firebase)" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-stone-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-xl w-full mx-auto px-4 py-5 pb-24 space-y-5">
+  <!-- Main Container -->
+  <main class="flex-1 max-w-xl w-full mx-auto px-4 py-5 pb-28">
 
-    <section id="creatorView" class="space-y-4">
+    <!-- ==================== VIEW 1: CREATOR VIEW ==================== -->
+    <section id="creatorView" class="space-y-5">
+
+      <!-- 1. Receipt Scan / Upload -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/80 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h2 class="font-bold text-base text-charcoal">1. צילום או העלאת חשבונית</h2>
-          <button type="button" onclick="window.loadFlorentinaDemo()" class="text-xs font-semibold text-terracotta-600 bg-terracotta-50 hover:bg-terracotta-100 px-3 py-1.5 rounded-full">
+          <button type="button" onclick="window.loadFlorentinaDemo()" class="text-xs font-semibold text-terracotta-600 bg-terracotta-50 hover:bg-terracotta-100 px-3 py-1.5 rounded-full transition">
             טען דוגמה (פלורנטינה)
           </button>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <label for="cameraInput" class="flex flex-col items-center justify-center border-2 border-dashed border-terracotta-200 hover:border-terracotta-500 bg-terracotta-50/40 rounded-2xl p-4 cursor-pointer text-center">
-            <span class="text-xl mb-1">📷</span>
+        <div class="grid grid-cols-2 gap-2.5">
+          <!-- Camera Capture -->
+          <label for="cameraInput" class="flex flex-col items-center justify-center border-2 border-dashed border-terracotta-200 hover:border-terracotta-500 bg-terracotta-50/40 rounded-2xl p-4 cursor-pointer transition text-center">
+            <div class="w-10 h-10 rounded-full bg-terracotta-100 text-terracotta-600 flex items-center justify-center mb-1.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
             <span class="font-bold text-xs text-charcoal">צלם במצלמה</span>
+            <span class="text-[10px] text-stone-500 mt-0.5">פתיחת מצלמה ישירה</span>
             <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="window.handleReceiptUpload(event)" />
           </label>
 
-          <label for="galleryInput" class="flex flex-col items-center justify-center border-2 border-dashed border-stone-200 hover:border-terracotta-500 bg-stone-50 rounded-2xl p-4 cursor-pointer text-center">
-            <span class="text-xl mb-1">🖼️</span>
+          <!-- Gallery Upload -->
+          <label for="galleryInput" class="flex flex-col items-center justify-center border-2 border-dashed border-stone-200 hover:border-terracotta-500 bg-stone-50 rounded-2xl p-4 cursor-pointer transition text-center">
+            <div class="w-10 h-10 rounded-full bg-stone-200/80 text-stone-700 flex items-center justify-center mb-1.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
             <span class="font-bold text-xs text-charcoal">בחר מגלריה</span>
+            <span class="text-[10px] text-stone-500 mt-0.5">תמונה קיימת בנייד</span>
             <input id="galleryInput" type="file" accept="image/*" class="hidden" onchange="window.handleReceiptUpload(event)" />
           </label>
         </div>
 
-        <img id="receiptPreview" class="hidden w-full max-h-48 object-contain rounded-xl border border-stone-200 bg-stone-50" alt="תצוגה מקדימה של חשבונית" />
+        <!-- Receipt Preview + Raw OCR Text Toggle -->
+        <div id="receiptPreviewBox" class="hidden space-y-2">
+          <img id="receiptPreview" class="w-full max-h-52 object-contain rounded-xl border border-stone-200 bg-stone-50" alt="תצוגה מקדימה של קבלה" />
+          <details id="rawOcrDetails" class="hidden bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-xs">
+            <summary class="cursor-pointer font-bold text-stone-600">הצג טקסט גולמי שזוהה מהתמונה (לתיקון מהיר)</summary>
+            <pre id="rawOcrText" class="mt-2 whitespace-pre-wrap text-[11px] text-stone-700 font-sans max-h-36 overflow-y-auto"></pre>
+          </details>
+        </div>
 
-        <div id="ocrStatus" class="hidden p-3 rounded-xl bg-stone-100 text-xs font-medium text-stone-700"></div>
+        <!-- OCR Progress Bar -->
+        <div id="ocrStatus" class="hidden p-3 rounded-xl bg-terracotta-50 border border-terracotta-200 space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-bold text-terracotta-700">
+            <span id="ocrStatusText">מפענח טקסט מהקבלה...</span>
+            <span id="ocrPercentText">0%</span>
+          </div>
+          <div class="w-full h-1.5 bg-terracotta-100 rounded-full overflow-hidden">
+            <div id="ocrProgressBar" class="h-full bg-terracotta-500 transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
       </div>
 
+      <!-- 2. Venue & Event Details -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/80 space-y-3">
-        <h2 class="font-bold text-base text-charcoal">2. פרטי המקום והמשתתפים</h2>
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-base text-charcoal">2. פרטי המקום והאירוע</h2>
+          <button type="button" onclick="window.detectLocation()" class="text-xs font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition">
+            <span>📍</span> זיהוי מיקום
+          </button>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input id="venueName" type="text" placeholder="שם המסעדה" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
-          <input id="eventTitle" type="text" placeholder="שם האירוע / הקבוצה" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">שם המסעדה / העסק</label>
+            <input id="venueName" type="text" placeholder="לדוגמה: פלורנטינה" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-terracotta-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">תיאור האירוע / שם הקבוצה</label>
+            <input id="eventTitle" type="text" placeholder="לדוגמה: ארוחת שישי / החבר׳ה" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-terracotta-500" />
+          </div>
         </div>
-        <input id="dinersInput" type="text" placeholder="משתתפים מופרדים בפסיק (אופציונלי)" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">מועד</label>
+            <input id="eventDate" type="text" placeholder="27/11/2026 20:30" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-terracotta-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">טלפון לביט / לינק פייבוקס</label>
+            <input id="paymentLink" type="text" placeholder="050-0000000" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-terracotta-500" />
+          </div>
+        </div>
       </div>
 
+      <!-- 3. Items List -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/80 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="font-bold text-base text-charcoal">3. פריטים בחשבונית</h2>
-          <span id="mathBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">סה״כ: 0.00 ₪</span>
-        </div>
-
-        <div id="creatorItemsList" class="space-y-2"></div>
-
-        <div class="pt-2 border-t border-stone-100 flex gap-2">
-          <input id="newItemName" type="text" placeholder="שם מנה" class="flex-1 px-3 py-2 rounded-xl border border-stone-300 text-sm" />
-          <input id="newItemPrice" type="number" step="0.5" placeholder="מחיר" class="w-24 px-3 py-2 rounded-xl border border-stone-300 text-sm" />
-          <button type="button" onclick="window.addCreatorItem()" class="px-3.5 py-2 bg-charcoal text-white rounded-xl font-bold text-sm">+ הוסף</button>
-        </div>
-      </div>
-
-      <button type="button" onclick="window.publishAndShare()" class="w-full py-3.5 px-5 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-extrabold text-base shadow-lg">
-        צור קישור לחברים 📲
-      </button>
-
-      <div id="shareResultBox" class="hidden bg-white rounded-2xl p-4 border-2 border-terracotta-500 space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-terracotta-600">הקישור מוכן:</span>
-          <button type="button" onclick="window.showGuestView()" class="text-xs font-bold underline">פתח עמוד חברים ←</button>
-        </div>
-        <div class="flex gap-2">
-          <input id="generatedShareUrl" type="text" readonly class="flex-1 bg-stone-100 px-3 py-2 rounded-xl text-xs font-mono text-left" dir="ltr" />
-          <button type="button" onclick="window.copyShareUrl()" class="px-3 py-2 bg-charcoal text-white text-xs font-bold rounded-xl">העתק</button>
-        </div>
-        <button type="button" onclick="window.openWhatsAppInvite()" class="w-full py-2.5 rounded-xl bg-[#25D366] text-white font-bold text-sm">
-          שלח לוואטסאפ
-        </button>
-      </div>
-    </section>
-
-    <section id="guestView" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h2 id="guestVenueName" class="text-xl font-extrabold"></h2>
-            <p id="guestEventSub" class="text-xs text-stone-500"></p>
+            <h2 class="font-bold text-base text-charcoal">3. פריטים בחשבונית</h2>
+            <p class="text-xs text-stone-500">בדקו ותקנו במידת הצורך</p>
           </div>
-          <button type="button" onclick="window.goHome()" class="text-xs px-3 py-1.5 rounded-lg bg-stone-100 font-bold">מסך פתיחה</button>
+          <div id="mathBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            סה״כ: 0.00 ₪
+          </div>
         </div>
 
-        <div class="pt-2 border-t border-stone-100">
-          <label class="block text-xs font-bold mb-1.5">מי אני?</label>
-          <div id="dinersChipList" class="flex flex-wrap gap-2 mb-2"></div>
-          <div class="flex gap-2">
-            <input id="customDinerInput" type="text" placeholder="הקלד שם..." class="flex-1 px-3 py-2 rounded-xl border border-stone-300 text-sm" />
-            <button type="button" onclick="window.addAndSelectDiner()" class="px-4 py-2 bg-charcoal text-white rounded-xl text-xs font-bold">אשר</button>
-          </div>
+        <div id="creatorItemsList" class="space-y-2 max-h-80 overflow-y-auto pr-0.5"></div>
+
+        <!-- Add Item Row -->
+        <div class="pt-2 border-t border-stone-100 flex gap-2">
+          <input id="newItemName" type="text" placeholder="שם מנה / פריט" class="flex-1 px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-terracotta-500" onkeypress="if(event.key==='Enter') window.addCreatorItem()" />
+          <input id="newItemPrice" type="number" step="0.5" placeholder="מחיר ₪" class="w-24 px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-terracotta-500" onkeypress="if(event.key==='Enter') window.addCreatorItem()" />
+          <button type="button" onclick="window.addCreatorItem()" class="px-3.5 py-2 bg-charcoal text-white rounded-xl font-bold text-sm hover:bg-stone-800 transition shrink-0">
+            + הוסף
+          </button>
         </div>
       </div>
 
-      <div id="guestItemsList" class="bg-white rounded-2xl divide-y divide-stone-100 shadow-sm border border-stone-200 overflow-hidden"></div>
-
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 space-y-2">
-        <div class="flex justify-between text-sm font-extrabold">
-          <span>הסכום שלי (<span id="myNameDisplay">אורח</span>):</span>
-          <span id="myTotalDisplay" class="text-terracotta-600">0.00 ₪</span>
+      <!-- 4. Diners / Groups -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-bold text-base text-charcoal">4. משתתפים (אופציונלי)</h2>
+            <p class="text-xs text-stone-500">שמות מופרדים בפסיק או דלגו שכל אחד ירשום עצמו</p>
+          </div>
+          <button type="button" onclick="window.saveGroupPreset()" class="text-xs font-semibold text-terracotta-600 hover:underline">
+            שמור כחבורה
+          </button>
         </div>
-        <button type="button" onclick="window.shareSummaryToWhatsApp()" class="w-full py-3 rounded-xl bg-[#25D366] text-white font-bold text-sm">
-          שתף סיכום לוואטסאפ
+
+        <div id="savedGroupsBar" class="flex flex-wrap gap-1.5"></div>
+
+        <input id="dinersInput" type="text" placeholder="לדוגמה: יגאל, איתי, יעקב, עודד" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-terracotta-500" />
+      </div>
+
+      <!-- 5. Publish & Share -->
+      <div class="space-y-3">
+        <button type="button" onclick="window.publishAndShare()" class="w-full py-3.5 px-5 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-extrabold text-base shadow-lg shadow-terracotta-500/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+          <span>צור קישור ושלח לוואטסאפ</span>
+          <span class="text-lg">📲</span>
+        </button>
+
+        <div id="shareResultBox" class="hidden bg-white rounded-2xl p-4 border-2 border-terracotta-500 shadow-md space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-terracotta-600">השולחן מוכן לשיתוף!</span>
+            <button type="button" onclick="window.showGuestView()" class="text-xs font-bold text-charcoal underline hover:text-terracotta-600">
+              פתח עמוד חברים לבדיקה ←
+            </button>
+          </div>
+          <div class="flex items-center gap-2 bg-stone-100 p-2 rounded-xl border border-stone-200">
+            <input id="generatedShareUrl" type="text" readonly class="bg-transparent text-xs text-stone-700 w-full focus:outline-none font-mono text-left" dir="ltr" />
+            <button type="button" onclick="window.copyShareUrl()" class="shrink-0 px-3 py-1.5 bg-charcoal text-white text-xs font-bold rounded-lg hover:bg-stone-800">
+              העתק
+            </button>
+          </div>
+          <button type="button" onclick="window.openWhatsAppInvite()" class="w-full py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+            <span>שתף ישירות ב-WhatsApp</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW 2: GUEST / DINER VIEW ==================== -->
+    <section id="guestView" class="hidden space-y-4">
+
+      <div class="bg-white rounded-t-2xl shadow-sm border border-stone-200/80 overflow-hidden">
+        <div class="bg-charcoal text-white p-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span id="guestEventBadge" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-terracotta-500 text-white mb-1.5">
+                שולחן משותף
+              </span>
+              <h2 id="guestVenueName" class="text-xl font-extrabold leading-tight">שם המסעדה</h2>
+              <p id="guestEventDate" class="text-xs text-stone-300 mt-1"></p>
+            </div>
+            <button type="button" onclick="window.editAsCreator()" class="text-xs bg-white/10 hover:bg-white/20 text-stone-200 px-2.5 py-1.5 rounded-lg transition">
+              ערוך חשבונית
+            </button>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="mt-4 pt-3 border-t border-white/10">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-stone-300">שויכו <strong id="claimedTotalText" class="text-white">0 ₪</strong> מתוך <strong id="grandTotalText" class="text-white">0 ₪</strong></span>
+              <span id="unclaimedBadge" class="font-bold text-amber-300">נותרו 0 פריטים</span>
+            </div>
+            <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+              <div id="claimProgressBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Who Am I Selector -->
+        <div class="p-4 bg-terracotta-50/60 border-b border-stone-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-charcoal">מי אני? (בחרו או הוסיפו שם)</span>
+            <span id="currentUserTag" class="text-xs font-bold text-terracotta-600">לא נבחר שם</span>
+          </div>
+
+          <div id="dinersChipList" class="flex flex-wrap gap-2 mb-2.5"></div>
+
+          <div class="flex gap-2">
+            <input id="customDinerInput" type="text" placeholder="הקלידו את שמכם..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-stone-300 text-sm focus:outline-none focus:border-terracotta-500" onkeypress="if(event.key==='Enter') window.addAndSelectDiner()" />
+            <button type="button" onclick="window.addAndSelectDiner()" class="px-4 py-2 bg-charcoal text-white rounded-xl font-bold text-xs hover:bg-stone-800 transition">
+              אני כאן
+            </button>
+          </div>
+        </div>
+
+        <!-- Items List -->
+        <div id="guestItemsList" class="divide-y divide-stone-100"></div>
+
+        <div class="h-3 receipt-edge bg-cream"></div>
+      </div>
+
+      <!-- Tip & Personal Summary Card -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/80 space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-sm text-charcoal">תוספת טיפ / שירות</span>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="window.setTip(0)" class="tip-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-stone-200" data-tip="0">0%</button>
+            <button type="button" onclick="window.setTip(10)" class="tip-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-stone-200" data-tip="10">10%</button>
+            <button type="button" onclick="window.setTip(12)" class="tip-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-charcoal text-white border-charcoal" data-tip="12">12%</button>
+            <button type="button" onclick="window.setTip(15)" class="tip-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-stone-200" data-tip="15">15%</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-stone-600 pt-1">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="splitUnclaimedToggle" type="checkbox" onchange="window.renderGuestView()" class="rounded text-terracotta-500 focus:ring-terracotta-500" />
+            <span>חלק פריטים שנותרו פנויים (כמו דמי אבטחה/שירות) שווה בשווה</span>
+          </label>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-cream border border-stone-200 space-y-1.5">
+          <div class="flex justify-between text-xs text-stone-600">
+            <span>המנות שלי (<span id="myUserNameLabel">אורח</span>):</span>
+            <span id="mySubtotalText" class="font-semibold">0.00 ₪</span>
+          </div>
+          <div class="flex justify-between text-xs text-stone-600">
+            <span>טיפ (<span id="tipPercentLabel">12</span>%):</span>
+            <span id="myTipText" class="font-semibold">0.00 ₪</span>
+          </div>
+          <div class="flex justify-between text-base font-extrabold text-charcoal pt-1.5 border-t border-stone-200">
+            <span>סה״כ לתשלום שלי:</span>
+            <span id="myGrandTotalText" class="text-terracotta-600">0.00 ₪</span>
+          </div>
+        </div>
+
+        <details class="group">
+          <summary class="text-xs font-bold text-stone-600 cursor-pointer hover:text-charcoal flex items-center justify-between py-1">
+            <span>פירוט מלא של כל הסועדים בשולחן</span>
+            <span class="group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <div id="allDinersBreakdown" class="mt-2 pt-2 border-t border-stone-100 space-y-1.5 text-xs"></div>
+        </details>
+
+        <div id="guestPaymentBox" class="hidden p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-center justify-between">
+          <div>
+            <span class="font-bold block">פרטי העברה למארגן:</span>
+            <span id="guestPaymentText" class="font-mono"></span>
+          </div>
+          <button type="button" onclick="window.copyPaymentInfo()" class="px-2.5 py-1 bg-blue-600 text-white rounded-lg font-bold">העתק</button>
+        </div>
+
+        <button type="button" onclick="window.shareSummaryToWhatsApp()" class="w-full py-3.5 px-4 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition">
+          <span>סיימתי — שלח סיכום לקבוצת הוואטסאפ</span>
+          <span>💬</span>
         </button>
       </div>
+
     </section>
 
   </main>
 
-  <div id="setupModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3">
-      <h3 class="font-extrabold text-base">מפתח Gemini API לזיהוי תמונה</h3>
-      <p class="text-xs text-stone-600">הדבק מפתח Gemini API לזיהוי אוטומטי של קבלות מתמונה. ללא מפתח, האפליקציה תאפשר הזנה/עריכה ידנית של הפריטים אחרי העלאת התמונה.</p>
-      <input id="cfgGeminiKey" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-mono text-left" dir="ltr" />
+  <!-- Share Item Modal -->
+  <div id="splitModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="splitModalItemName" class="font-extrabold text-base text-charcoal">חלוקת מנה</h3>
+          <p id="splitModalItemPrice" class="text-xs text-stone-500">מחיר מלא: 0 ₪</p>
+        </div>
+        <button type="button" onclick="window.closeSplitModal()" class="p-1.5 rounded-lg bg-stone-100 text-stone-600 hover:bg-stone-200">✕</button>
+      </div>
+
+      <p class="text-xs text-stone-600">סמנו את כל הסועדים שהתחלקו במנה זו:</p>
+      <div id="splitModalDinersList" class="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto"></div>
+
       <div class="flex gap-2 pt-2">
-        <button type="button" onclick="window.closeSetupModal()" class="flex-1 py-2 rounded-xl bg-stone-100 text-xs font-bold">סגור</button>
-        <button type="button" onclick="window.saveGeminiKey()" class="flex-1 py-2 rounded-xl bg-charcoal text-white text-xs font-bold">שמור</button>
+        <button type="button" onclick="window.closeSplitModal()" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-700 font-bold text-sm">ביטול</button>
+        <button type="button" onclick="window.confirmSplitModal()" class="flex-1 py-2.5 rounded-xl bg-terracotta-500 text-white font-bold text-sm">אישור חלוקה</button>
       </div>
     </div>
   </div>
 
+  <!-- Optional Settings Modal (Gemini AI boost) -->
+  <div id="setupModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-charcoal">הגדרות מנוע סריקה</h3>
+        <button type="button" onclick="window.closeSetupModal()" class="p-1.5 rounded-lg bg-stone-100 text-stone-600">✕</button>
+      </div>
+
+      <p class="text-xs text-stone-600 leading-relaxed">
+        כברירת מחדל, האפליקציה משתמשת ב-<strong>OCR מובנה בדפדפן (Tesseract עברית + אנגלית)</strong> שעובד אוטומטית ללא שום הגדרה או מפתח.
+        אם יש לכם מפתח <strong>Gemini API</strong>, ניתן להדביק אותו כאן לסריקת AI מהירה ומדויקת אף יותר:
+      </p>
+
+      <div>
+        <label class="block text-xs font-bold text-stone-700 mb-1">Gemini API Key (אופציונלי)</label>
+        <input id="cfgGeminiKey" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-mono text-left" dir="ltr" />
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="window.clearAdvancedConfig()" class="px-3 py-2.5 rounded-xl bg-stone-100 text-stone-600 font-bold text-xs">איפוס</button>
+        <button type="button" onclick="window.saveAdvancedConfig()" class="flex-1 py-2.5 rounded-xl bg-charcoal text-white font-bold text-sm">שמור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-charcoal text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
 
   <script>
     (function () {
-      let currentUser = localStorage.getItem('bisplit_user') || '';
-      let state = {
+      let currentUser = localStorage.getItem('bisplit_last_user') || '';
+      let tipPercent = 12;
+      let activeSplitItemIndex = null;
+
+      let tableState = {
         venue: '',
         eventTitle: '',
+        date: '',
+        paymentLink: '',
         diners: [],
         items: [{ name: '', price: '' }]
       };
 
       function showToast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.remove('hidden');
-        clearTimeout(window._t);
-        window._t = setTimeout(() => el.classList.add('hidden'), 3000);
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
       }
 
-      function encodeHash(obj) {
-        const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getCleanBaseUrl() {
+        return window.location.origin + window.location.pathname;
+      }
+
+      function encodeStateToHash(stateObj) {
+        const json = JSON.stringify(stateObj);
+        const bytes = new TextEncoder().encode(json);
         let bin = '';
         bytes.forEach(b => (bin += String.fromCharCode(b)));
         return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       }
 
-      function decodeHash(str) {
-        let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
-        while (b64.length % 4) b64 += '=';
-        const bin = atob(b64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return JSON.parse(new TextDecoder().decode(bytes));
+      function decodeStateFromHash(hashStr) {
+        try {
+          let b64 = hashStr.replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return JSON.parse(new TextDecoder().decode(bytes));
+        } catch (e) {
+          return null;
+        }
       }
 
+      // ==================== DEMO ====================
       window.loadFlorentinaDemo = function () {
-        state = {
+        tableState = {
           venue: 'פלורנטינה (שולחן 60)',
           eventTitle: 'ארוחת חברים',
+          date: '26/11/2026 19:14',
+          paymentLink: '',
           diners: ['יגאל', 'איתי', 'יעקב', 'עודד'],
           items: [
             { name: 'סלט חלומי', price: 74, claimedBy: [] },
@@ -213,253 +534,720 @@
             { name: 'ריזוטו פטריות וערמונים', price: 82, claimedBy: [] },
             { name: 'פרישייק', price: 34, claimedBy: [] },
             { name: 'מרגריטה', price: 68, claimedBy: [] },
+            { name: 'סלט פלורנטין', price: 69, claimedBy: [] },
             { name: 'פיצה יוונית', price: 74, claimedBy: [] },
+            { name: 'ריזוטו פטריות וערמונים', price: 82, claimedBy: [] },
+            { name: 'סלט בטטה', price: 74, claimedBy: [] },
             { name: 'סלט בריאות', price: 71, claimedBy: [] },
             { name: 'פיצה היער', price: 76, claimedBy: [] },
+            { name: 'מאג', price: 16, claimedBy: [] },
+            { name: 'סלט חלומי', price: 74, claimedBy: [] },
             { name: 'רביולי בטטה', price: 78, claimedBy: [] },
+            { name: 'סלט בטטה', price: 74, claimedBy: [] },
+            { name: 'פיצה יוונית', price: 74, claimedBy: [] },
+            { name: 'מרגריטה + פטריות', price: 73, claimedBy: [] },
+            { name: 'כללי מטבח', price: 1, claimedBy: [] },
+            { name: 'מאג', price: 16, claimedBy: [] },
             { name: 'מאג', price: 16, claimedBy: [] }
           ]
         };
-        document.getElementById('venueName').value = state.venue;
-        document.getElementById('eventTitle').value = state.eventTitle;
-        document.getElementById('dinersInput').value = state.diners.join(', ');
+        document.getElementById('venueName').value = tableState.venue;
+        document.getElementById('eventTitle').value = tableState.eventTitle;
+        document.getElementById('eventDate').value = tableState.date;
+        document.getElementById('dinersInput').value = tableState.diners.join(', ');
         renderCreatorItems();
-        showToast('נטענה חשבונית לדוגמה מפלורנטינה');
+        showToast('נטענה חשבונית לדוגמה מפלורנטינה (1,342 ₪)');
       };
 
+      // ==================== CREATOR ITEMS ====================
       function renderCreatorItems() {
-        const list = document.getElementById('creatorItemsList');
-        list.innerHTML = '';
+        const container = document.getElementById('creatorItemsList');
+        container.innerHTML = '';
         let sum = 0;
-        state.items.forEach((item, i) => {
-          const p = parseFloat(item.price) || 0;
-          sum += p;
+
+        tableState.items.forEach((item, idx) => {
+          const numPrice = parseFloat(item.price) || 0;
+          sum += numPrice;
+
           const row = document.createElement('div');
           row.className = 'flex items-center gap-2';
           row.innerHTML = `
-            <input type="text" value="${item.name || ''}" placeholder="שם פריט" oninput="window.updateItem(${i}, 'name', this.value)" class="flex-1 px-3 py-1.5 rounded-xl border border-stone-200 text-sm" />
-            <input type="number" step="0.5" value="${item.price || ''}" placeholder="0" oninput="window.updateItem(${i}, 'price', this.value)" class="w-20 px-2.5 py-1.5 rounded-xl border border-stone-200 text-sm font-mono text-left" />
-            <button type="button" onclick="window.removeItem(${i})" class="px-2 text-stone-400 hover:text-red-500">✕</button>
+            <span class="text-xs text-stone-400 w-5 text-center font-mono">${idx + 1}</span>
+            <input type="text" value="${escapeHtml(item.name)}" placeholder="שם פריט"
+              oninput="window.updateCreatorItem(${idx}, 'name', this.value)"
+              class="flex-1 px-3 py-1.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-terracotta-500" />
+            <input type="number" step="0.5" value="${item.price || ''}" placeholder="0"
+              oninput="window.updateCreatorItem(${idx}, 'price', this.value)"
+              class="w-20 px-2.5 py-1.5 rounded-xl border border-stone-200 text-sm text-left font-mono focus:outline-none focus:border-terracotta-500" />
+            <button type="button" onclick="window.removeCreatorItem(${idx})" class="p-1.5 text-stone-400 hover:text-red-500 transition">✕</button>
           `;
-          list.appendChild(row);
+          container.appendChild(row);
         });
+
         document.getElementById('mathBadge').textContent = `סה״כ: ${sum.toFixed(2)} ₪`;
       }
 
-      window.updateItem = function (i, field, val) {
-        state.items[i][field] = field === 'price' ? (parseFloat(val) || 0) : val;
-        let sum = state.items.reduce((acc, it) => acc + (parseFloat(it.price) || 0), 0);
+      window.updateCreatorItem = function (idx, field, val) {
+        if (field === 'price') {
+          tableState.items[idx].price = parseFloat(val) || 0;
+        } else {
+          tableState.items[idx].name = val;
+        }
+        const sum = tableState.items.reduce((acc, it) => acc + (parseFloat(it.price) || 0), 0);
         document.getElementById('mathBadge').textContent = `סה״כ: ${sum.toFixed(2)} ₪`;
       };
 
-      window.removeItem = function (i) {
-        state.items.splice(i, 1);
-        if (!state.items.length) state.items.push({ name: '', price: '' });
+      window.removeCreatorItem = function (idx) {
+        tableState.items.splice(idx, 1);
+        if (!tableState.items.length) tableState.items.push({ name: '', price: '' });
         renderCreatorItems();
       };
 
       window.addCreatorItem = function () {
-        const n = document.getElementById('newItemName').value.trim();
-        const p = parseFloat(document.getElementById('newItemPrice').value);
-        if (!n || isNaN(p)) {
-          showToast('הזן שם מנה ומחיר');
+        const nameEl = document.getElementById('newItemName');
+        const priceEl = document.getElementById('newItemPrice');
+        const name = nameEl.value.trim();
+        const price = parseFloat(priceEl.value);
+        if (!name || isNaN(price)) {
+          showToast('הזינו שם פריט ומחיר תקין');
           return;
         }
-        state.items.push({ name: n, price: p, claimedBy: [] });
-        document.getElementById('newItemName').value = '';
-        document.getElementById('newItemPrice').value = '';
+        tableState.items.push({ name, price, claimedBy: [] });
+        nameEl.value = '';
+        priceEl.value = '';
         renderCreatorItems();
       };
 
-      window.handleReceiptUpload = async function (ev) {
-        const file = ev.target.files && ev.target.files[0];
-        if (!file) return;
+      // ==================== IMAGE PREPROCESSING & BUILT-IN OCR ====================
+      function preprocessImageForOCR(file) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1800;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
 
-        const preview = document.getElementById('receiptPreview');
-        preview.src = URL.createObjectURL(file);
-        preview.classList.remove('hidden');
+            // Convert to high-contrast grayscale to improve thermal receipt legibility
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+              const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              const contrasted = gray < 145 ? Math.max(0, gray * 0.7) : Math.min(255, gray * 1.15);
+              d[i] = d[i + 1] = d[i + 2] = contrasted;
+            }
+            ctx.putImageData(imgData, 0, 0);
+            resolve(canvas.toDataURL('image/png'));
+          };
+          img.onerror = reject;
+          img.src = URL.createObjectURL(file);
+        });
+      }
 
-        const status = document.getElementById('ocrStatus');
-        status.classList.remove('hidden');
-        status.textContent = 'התמונה נטענה. בודק אפשרות זיהוי אוטומטי...';
+      function parseIsraeliReceiptText(rawText) {
+        const lines = rawText
+          .split(/
+?
+/)
+          .map(l => l.trim())
+          .filter(Boolean);
 
-        const key = localStorage.getItem('bisplit_gemini_key');
-        if (!key) {
-          status.textContent = 'התמונה מוצגת למעלה. לא הוגדר מפתח Gemini API לזיהוי אוטומטי — ניתן להזין או לערוך את הפריטים ידנית למטה (או ללחוץ "הגדרות AI").';
-          return;
+        let detectedVenue = '';
+        let detectedDate = '';
+        const items = [];
+
+        // Ignore summary / footer / metadata keywords
+        const ignoreRegex = /(סה"?כ|לתשלום|מע"?מ|מזומן|אשראי|עודף|חשבון\s*לשולחן|הזמנה\s*מס|תאריך|שעה|טל\.|ח\.פ|ע\.מ|מלצר|סועדים|תודה|ביקור|לכל\s*סועד|טיפ|שירות|הנחה)/i;
+
+        // Detect date/time if present
+        const dateMatch = rawText.match(/(\d{1,2}[\/\.-]\d{1,2}[\/\.-]\d{2,4}(?:\s+\d{1,2}:\d{2})?)/);
+        if (dateMatch) detectedDate = dateMatch[1];
+
+        // First meaningful non-numeric header line is usually the restaurant name
+        for (let i = 0; i < Math.min(5, lines.length); i++) {
+          const cleanHeader = lines[i].replace(/ח\.פ\.?\s*\d+/g, '').replace(/[^֐-׿a-zA-Z0-9\s'"-]/g, '').trim();
+          if (cleanHeader.length >= 2 && !/^\d+$/.test(cleanHeader) && !ignoreRegex.test(cleanHeader)) {
+            detectedVenue = cleanHeader;
+            break;
+          }
         }
 
+        // Parse lines containing a price (e.g., 74.00 or 74.5 or 74)
+        for (const line of lines) {
+          if (ignoreRegex.test(line)) continue;
+
+          // Match decimal prices like 74.00 or 16.50 anywhere in the line
+          const priceMatches = [...line.matchAll(/(?:^|\s|₪)(\d{1,4}\.\d{2})(?:\s|₪|$)/g)];
+          if (!priceMatches.length) continue;
+
+          const priceVal = parseFloat(priceMatches[0][1]);
+          if (isNaN(priceVal) || priceVal <= 0 || priceVal > 5000) continue;
+
+          // Remove the price and leading/trailing quantity digits (like "1 " or ">>")
+          let dishName = line
+            .replace(priceMatches[0][0], ' ')
+            .replace(/₪/g, '')
+            .replace(/^[>\-•*]+\s*/, '')
+            .replace(/(?:^|\s)\d{1,2}(?:\s|$)/g, ' ')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+
+          if (dishName.length >= 2) {
+            items.push({
+              name: dishName,
+              price: priceVal,
+              claimedBy: []
+            });
+          }
+        }
+
+        return { venue: detectedVenue, date: detectedDate, items };
+      }
+
+      window.handleReceiptUpload = async function (event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        const previewBox = document.getElementById('receiptPreviewBox');
+        const previewImg = document.getElementById('receiptPreview');
+        previewImg.src = URL.createObjectURL(file);
+        previewBox.classList.remove('hidden');
+
+        const statusBox = document.getElementById('ocrStatus');
+        const statusText = document.getElementById('ocrStatusText');
+        const percentText = document.getElementById('ocrPercentText');
+        const progressBar = document.getElementById('ocrProgressBar');
+
+        statusBox.classList.remove('hidden');
+        progressBar.style.width = '10%';
+        percentText.textContent = '10%';
+
+        const geminiKey = localStorage.getItem('bisplit_gemini_key');
+
+        // Path 1: If user provided Gemini API key, use Gemini Vision
+        if (geminiKey) {
+          try {
+            statusText.textContent = 'מפענח חשבונית באמצעות Gemini AI...';
+            progressBar.style.width = '50%';
+            percentText.textContent = '50%';
+
+            const base64Data = await new Promise((resolve, reject) => {
+              const r = new FileReader();
+              r.onload = () => resolve(r.result.split(',')[1]);
+              r.onerror = reject;
+              r.readAsDataURL(file);
+            });
+
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: 'Extract Israeli receipt details as JSON only (no markdown): {"venue":"","date":"","items":[{"name":"","price":0}]}. Expand quantities > 1 into separate items.' },
+                    { inline_data: { mime_type: file.type || 'image/jpeg', data: base64Data } }
+                  ]
+                }]
+              })
+            });
+            const data = await resp.json();
+            const txt = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/```json|```/g, '').trim();
+            const parsed = JSON.parse(txt);
+
+            if (parsed.venue) document.getElementById('venueName').value = parsed.venue;
+            if (parsed.date) document.getElementById('eventDate').value = parsed.date;
+            if (Array.isArray(parsed.items) && parsed.items.length > 0) {
+              tableState.items = parsed.items.map(it => ({
+                name: String(it.name || ''),
+                price: parseFloat(it.price) || 0,
+                claimedBy: []
+              }));
+              renderCreatorItems();
+              showToast(`זוהו ${tableState.items.length} פריטים בהצלחה!`);
+            }
+            statusBox.classList.add('hidden');
+            return;
+          } catch (e) {
+            console.warn('Gemini OCR failed, falling back to built-in Tesseract OCR', e);
+          }
+        }
+
+        // Path 2: Built-in Tesseract.js Hebrew + English OCR (Zero API key needed!)
         try {
-          status.textContent = 'מפענח חשבונית באמצעות Gemini...';
-          const base64 = await new Promise((res, rej) => {
-            const r = new FileReader();
-            r.onload = () => res(r.result.split(',')[1]);
-            r.onerror = rej;
-            r.readAsDataURL(file);
+          if (typeof Tesseract === 'undefined') {
+            statusBox.classList.add('hidden');
+            showToast('מנוע ה-OCR עדיין נטען, נסו שוב בעוד רגע');
+            return;
+          }
+
+          statusText.textContent = 'מכין תמונה לסריקה בעברית...';
+          const processedDataUrl = await preprocessImageForOCR(file);
+
+          const worker = await Tesseract.createWorker('heb+eng', 1, {
+            logger: (m) => {
+              if (m.status === 'recognizing text') {
+                const pct = Math.max(15, Math.round((m.progress || 0) * 100));
+                statusText.textContent = 'מזהה טקסט ומחירים מהקבלה...';
+                percentText.textContent = `${pct}%`;
+                progressBar.style.width = `${pct}%`;
+              } else if (m.status) {
+                statusText.textContent = 'טוען מילון עברית לסריקה...';
+              }
+            }
           });
 
-          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: 'Extract restaurant name and line items as JSON only: {"venue":"","items":[{"name":"","price":0}]}' },
-                  { inline_data: { mime_type: file.type || 'image/jpeg', data: base64 } }
-                ]
-              }]
-            })
-          });
-          const data = await resp.json();
-          const txt = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/```json|```/g, '').trim();
-          const parsed = JSON.parse(txt);
-          if (parsed.venue) document.getElementById('venueName').value = parsed.venue;
-          if (Array.isArray(parsed.items) && parsed.items.length) {
-            state.items = parsed.items.map(x => ({ name: x.name || '', price: parseFloat(x.price) || 0, claimedBy: [] }));
+          const { data: { text } } = await worker.recognize(processedDataUrl);
+          await worker.terminate();
+
+          document.getElementById('rawOcrText').textContent = text;
+          document.getElementById('rawOcrDetails').classList.remove('hidden');
+
+          const parsed = parseIsraeliReceiptText(text);
+          if (parsed.venue && !document.getElementById('venueName').value) {
+            document.getElementById('venueName').value = parsed.venue;
+          }
+          if (parsed.date && !document.getElementById('eventDate').value) {
+            document.getElementById('eventDate').value = parsed.date;
+          }
+
+          if (parsed.items.length > 0) {
+            tableState.items = parsed.items;
             renderCreatorItems();
-            status.textContent = `זוהו ${state.items.length} פריטים מהקבלה.`;
+            showToast(`זוהו ${parsed.items.length} פריטים! מומלץ לעבור ולתקן שגיאות קריאה קלות.`);
           } else {
-            status.textContent = 'לא זוהו פריטים אוטומטית; ניתן להוסיף ידנית למטה.';
+            showToast('הטקסט נסרק (זמין לצפייה מתחת לתמונה), הוסיפו פריטים ידנית.');
           }
         } catch (err) {
-          status.textContent = 'שגיאה בזיהוי התמונה; ניתן להזין את הפריטים ידנית למטה.';
+          console.error('Built-in OCR error:', err);
+          showToast('שגיאה בסריקת התמונה. ניתן להזין את הפריטים ידנית למטה.');
+        } finally {
+          statusBox.classList.add('hidden');
         }
       };
 
-      window.publishAndShare = function () {
-        const items = state.items
-          .filter(x => (x.name || '').trim() && (parseFloat(x.price) || 0) > 0)
-          .map(x => ({ name: x.name.trim(), price: parseFloat(x.price) || 0, claimedBy: x.claimedBy || [] }));
+      // ==================== LOCATION & GROUPS ====================
+      window.detectLocation = function () {
+        if (!navigator.geolocation) {
+          showToast('הדפדפן לא תומך בזיהוי מיקום');
+          return;
+        }
+        showToast('מאתר מיקום...');
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            try {
+              const { latitude, longitude } = pos.coords;
+              const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&accept-language=he`);
+              const data = await res.json();
+              const place = data.name || data.address?.amenity || data.address?.restaurant || data.address?.road || '';
+              const city = data.address?.city || data.address?.town || '';
+              if (place) {
+                document.getElementById('venueName').value = city ? `${place}, ${city}` : place;
+                showToast('המיקום עודכן');
+              } else {
+                showToast('לא זוהה שם עסק במיקום');
+              }
+            } catch (e) {
+              showToast('שגיאה בשליפת כתובת');
+            }
+          },
+          () => showToast('לא ניתנה הרשאת מיקום')
+        );
+      };
 
-        if (!items.length) {
-          showToast('הוסף לפחות פריט אחד עם מחיר');
+      window.saveGroupPreset = function () {
+        const raw = document.getElementById('dinersInput').value.trim();
+        if (!raw) {
+          showToast('הקלידו שמות משתתפים לפני השמירה');
+          return;
+        }
+        const groupName = prompt('תנו שם לחבורה (לדוגמה: החבר׳ה מהצבא):');
+        if (!groupName) return;
+        const groups = JSON.parse(localStorage.getItem('bisplit_groups') || '{}');
+        groups[groupName.trim()] = raw;
+        localStorage.setItem('bisplit_groups', JSON.stringify(groups));
+        renderSavedGroups();
+        showToast(`החבורה "${groupName}" נשמרה`);
+      };
+
+      function renderSavedGroups() {
+        const bar = document.getElementById('savedGroupsBar');
+        const groups = JSON.parse(localStorage.getItem('bisplit_groups') || '{}');
+        bar.innerHTML = '';
+        Object.entries(groups).forEach(([name, members]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'text-xs px-2.5 py-1 rounded-full bg-stone-100 hover:bg-terracotta-100 text-stone-700 font-medium transition';
+          btn.textContent = `👥 ${name}`;
+          btn.onclick = () => {
+            document.getElementById('dinersInput').value = members;
+            showToast(`נטענה חבורת "${name}"`);
+          };
+          bar.appendChild(btn);
+        });
+      }
+
+      // ==================== PUBLISH & SHARE ====================
+      window.publishAndShare = function () {
+        const venue = document.getElementById('venueName').value.trim() || 'מסעדה';
+        const eventTitle = document.getElementById('eventTitle').value.trim();
+        const date = document.getElementById('eventDate').value.trim() || new Date().toLocaleDateString('he-IL');
+        const paymentLink = document.getElementById('paymentLink').value.trim();
+        const dinersRaw = document.getElementById('dinersInput').value.trim();
+
+        const validItems = tableState.items
+          .filter(it => (it.name || '').trim() !== '' && (parseFloat(it.price) || 0) > 0)
+          .map(it => ({
+            name: it.name.trim(),
+            price: parseFloat(it.price) || 0,
+            claimedBy: Array.isArray(it.claimedBy) ? it.claimedBy : []
+          }));
+
+        if (!validItems.length) {
+          showToast('הוסיפו לפחות פריט אחד עם מחיר לחשבונית');
           return;
         }
 
-        const dinersRaw = document.getElementById('dinersInput').value.trim();
-        state = {
-          venue: document.getElementById('venueName').value.trim() || 'מסעדה',
-          eventTitle: document.getElementById('eventTitle').value.trim(),
-          diners: dinersRaw ? dinersRaw.split(',').map(s => s.trim()).filter(Boolean) : [],
-          items
-        };
+        const diners = dinersRaw ? dinersRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+        tableState = { venue, eventTitle, date, paymentLink, diners, items: validItems };
 
-        const hash = '#s=' + encodeHash(state);
-        const url = window.location.origin + window.location.pathname + hash;
-        window.history.replaceState(null, '', hash);
-        document.getElementById('generatedShareUrl').value = url;
+        const encoded = encodeStateToHash(tableState);
+        const shareUrl = `${getCleanBaseUrl()}#s=${encoded}`;
+        window.history.replaceState(null, '', `#s=${encoded}`);
+
+        document.getElementById('generatedShareUrl').value = shareUrl;
         document.getElementById('shareResultBox').classList.remove('hidden');
-        showToast('הקישור נוצר');
+        showToast('הקישור נוצר ומוכן לשליחה!');
       };
 
       window.copyShareUrl = function () {
-        const el = document.getElementById('generatedShareUrl');
-        navigator.clipboard?.writeText(el.value);
-        showToast('הקישור הועתק');
+        const input = document.getElementById('generatedShareUrl');
+        input.select();
+        navigator.clipboard?.writeText(input.value);
+        showToast('הקישור הועתק ללוח!');
       };
 
       window.openWhatsAppInvite = function () {
-        const url = document.getElementById('generatedShareUrl').value;
-        const total = state.items.reduce((a, b) => a + (parseFloat(b.price) || 0), 0);
-        const msg = `חשבון מ-${state.venue} (${total.toFixed(2)} ₪) — סמנו מה הזמנתם:\n${url}`;
-        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+        const shareUrl = document.getElementById('generatedShareUrl').value;
+        const total = tableState.items.reduce((acc, it) => acc + (parseFloat(it.price) || 0), 0);
+        const titlePart = tableState.eventTitle ? ` (${tableState.eventTitle})` : '';
+        const msg = `🧾 *חשבון מ-${tableState.venue}*${titlePart}
+💰 סה״כ: ${total.toFixed(2)} ₪
+היכנסו לביספליט וסמנו מה הזמנתם כדי שנסגור חשבון בקלות 👇
+${shareUrl}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
       };
 
+      // ==================== GUEST VIEW ====================
       window.showGuestView = function () {
         document.getElementById('creatorView').classList.add('hidden');
         document.getElementById('guestView').classList.remove('hidden');
-        document.getElementById('guestVenueName').textContent = state.venue || 'שולחן משותף';
-        document.getElementById('guestEventSub').textContent = state.eventTitle || '';
-        renderGuest();
+
+        document.getElementById('guestVenueName').textContent = tableState.venue || 'חשבונית משותפת';
+        document.getElementById('guestEventDate').textContent = tableState.date || '';
+        const badge = document.getElementById('guestEventBadge');
+        if (tableState.eventTitle) {
+          badge.textContent = tableState.eventTitle;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+
+        if (tableState.paymentLink) {
+          document.getElementById('guestPaymentBox').classList.remove('hidden');
+          document.getElementById('guestPaymentText').textContent = tableState.paymentLink;
+        } else {
+          document.getElementById('guestPaymentBox').classList.add('hidden');
+        }
+
+        window.renderGuestView();
+      };
+
+      window.editAsCreator = function () {
+        document.getElementById('guestView').classList.add('hidden');
+        document.getElementById('creatorView').classList.remove('hidden');
+        document.getElementById('venueName').value = tableState.venue || '';
+        document.getElementById('eventTitle').value = tableState.eventTitle || '';
+        document.getElementById('eventDate').value = tableState.date || '';
+        document.getElementById('paymentLink').value = tableState.paymentLink || '';
+        document.getElementById('dinersInput').value = (tableState.diners || []).join(', ');
+        renderCreatorItems();
       };
 
       window.goHome = function () {
-        window.history.replaceState(null, '', window.location.origin + window.location.pathname);
+        window.history.replaceState(null, '', getCleanBaseUrl());
         document.getElementById('guestView').classList.add('hidden');
         document.getElementById('creatorView').classList.remove('hidden');
         renderCreatorItems();
       };
 
+      function persistHash() {
+        const encoded = encodeStateToHash(tableState);
+        window.history.replaceState(null, '', `#s=${encoded}`);
+      }
+
       window.addAndSelectDiner = function () {
-        const name = document.getElementById('customDinerInput').value.trim();
+        const input = document.getElementById('customDinerInput');
+        const name = input.value.trim();
         if (!name) return;
-        if (!state.diners.includes(name)) state.diners.push(name);
+        if (!tableState.diners.includes(name)) tableState.diners.push(name);
         currentUser = name;
-        localStorage.setItem('bisplit_user', name);
-        document.getElementById('customDinerInput').value = '';
-        renderGuest();
+        localStorage.setItem('bisplit_last_user', name);
+        input.value = '';
+        persistHash();
+        window.renderGuestView();
       };
 
-      window.toggleClaim = function (idx) {
+      window.toggleClaimItem = function (idx) {
         if (!currentUser) {
-          showToast('בחר או הקלד את השם שלך קודם');
+          showToast('בחרו או הקלידו את שמכם למעלה לפני סימון מנות 👆');
+          document.getElementById('customDinerInput').focus();
           return;
         }
-        const item = state.items[idx];
-        item.claimedBy = item.claimedBy || [];
+        const item = tableState.items[idx];
+        if (!Array.isArray(item.claimedBy)) item.claimedBy = [];
         const pos = item.claimedBy.indexOf(currentUser);
         if (pos > -1) item.claimedBy.splice(pos, 1);
         else item.claimedBy.push(currentUser);
-        window.history.replaceState(null, '', '#s=' + encodeHash(state));
-        renderGuest();
+
+        persistHash();
+        window.renderGuestView();
       };
 
-      function renderGuest() {
-        const chips = document.getElementById('dinersChipList');
-        chips.innerHTML = '';
-        const all = Array.from(new Set([...(state.diners || []), ...(currentUser ? [currentUser] : [])]));
-        all.forEach(d => {
+      window.openSplitModal = function (idx) {
+        if (!currentUser) {
+          showToast('בחרו או הקלידו את שמכם למעלה לפני חלוקת מנה 👆');
+          document.getElementById('customDinerInput').focus();
+          return;
+        }
+        activeSplitItemIndex = idx;
+        const item = tableState.items[idx];
+        document.getElementById('splitModalItemName').textContent = `חלוקת: ${item.name}`;
+        document.getElementById('splitModalItemPrice').textContent = `מחיר מלא: ${item.price.toFixed(2)} ₪`;
+
+        const list = document.getElementById('splitModalDinersList');
+        list.innerHTML = '';
+
+        const allKnownDiners = Array.from(new Set([...(tableState.diners || []), currentUser]));
+        allKnownDiners.forEach(diner => {
+          const checked = (item.claimedBy || []).includes(diner);
+          const label = document.createElement('label');
+          label.className = 'flex items-center gap-2 p-2.5 rounded-xl border border-stone-200 cursor-pointer hover:bg-stone-50 text-sm font-medium';
+          label.innerHTML = `
+            <input type="checkbox" value="${escapeHtml(diner)}" ${checked ? 'checked' : ''} class="split-diner-cb rounded text-terracotta-500" />
+            <span>${escapeHtml(diner)}</span>
+          `;
+          list.appendChild(label);
+        });
+
+        document.getElementById('splitModal').classList.remove('hidden');
+      };
+
+      window.closeSplitModal = function () {
+        document.getElementById('splitModal').classList.add('hidden');
+        activeSplitItemIndex = null;
+      };
+
+      window.confirmSplitModal = function () {
+        if (activeSplitItemIndex === null) return;
+        const checkboxes = document.querySelectorAll('.split-diner-cb:checked');
+        tableState.items[activeSplitItemIndex].claimedBy = Array.from(checkboxes).map(cb => cb.value);
+        window.closeSplitModal();
+        persistHash();
+        window.renderGuestView();
+      };
+
+      window.setTip = function (pct) {
+        tipPercent = pct;
+        document.querySelectorAll('.tip-btn').forEach(btn => {
+          const val = parseInt(btn.dataset.tip, 10);
+          btn.className = val === pct
+            ? 'tip-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-charcoal text-white border border-charcoal'
+            : 'tip-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-stone-200 text-stone-700';
+        });
+        window.renderGuestView();
+      };
+
+      window.renderGuestView = function () {
+        const chipsContainer = document.getElementById('dinersChipList');
+        chipsContainer.innerHTML = '';
+        const allDiners = Array.from(new Set([...(tableState.diners || []), ...(currentUser ? [currentUser] : [])]));
+
+        allDiners.forEach(name => {
+          const isMe = name === currentUser;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = d === currentUser
-            ? 'px-3 py-1 rounded-full text-xs font-bold bg-terracotta-500 text-white'
-            : 'px-3 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-700';
-          btn.textContent = d;
-          btn.onclick = () => { currentUser = d; localStorage.setItem('bisplit_user', d); renderGuest(); };
-          chips.appendChild(btn);
+          btn.className = isMe
+            ? 'px-3 py-1.5 rounded-full text-xs font-extrabold bg-terracotta-500 text-white transition'
+            : 'px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-stone-300 text-stone-700 hover:border-terracotta-400 transition';
+          btn.textContent = isMe ? `✓ ${name} (אני)` : name;
+          btn.onclick = () => {
+            currentUser = name;
+            localStorage.setItem('bisplit_last_user', name);
+            window.renderGuestView();
+          };
+          chipsContainer.appendChild(btn);
         });
 
-        document.getElementById('myNameDisplay').textContent = currentUser || 'אורח';
-        const list = document.getElementById('guestItemsList');
-        list.innerHTML = '';
-        let myTotal = 0;
+        document.getElementById('currentUserTag').textContent = currentUser ? `מחובר כ: ${currentUser}` : 'טרם נבחר שם';
+        document.getElementById('myUserNameLabel').textContent = currentUser || 'אורח';
 
-        state.items.forEach((item, idx) => {
-          const claimers = item.claimedBy || [];
-          const mine = currentUser && claimers.includes(currentUser);
-          if (mine) myTotal += (parseFloat(item.price) || 0) / claimers.length;
+        const listContainer = document.getElementById('guestItemsList');
+        listContainer.innerHTML = '';
 
+        let grandTotal = 0;
+        let claimedTotal = 0;
+        let unclaimedCount = 0;
+        let unclaimedSum = 0;
+
+        const dinerSubtotals = {};
+        allDiners.forEach(d => (dinerSubtotals[d] = 0));
+
+        tableState.items.forEach((item, idx) => {
+          const price = parseFloat(item.price) || 0;
+          grandTotal += price;
+          const claimers = Array.isArray(item.claimedBy) ? item.claimedBy : [];
+
+          if (claimers.length > 0) {
+            claimedTotal += price;
+            const share = price / claimers.length;
+            claimers.forEach(c => (dinerSubtotals[c] = (dinerSubtotals[c] || 0) + share));
+          } else {
+            unclaimedCount++;
+            unclaimedSum += price;
+          }
+
+          const isMine = currentUser && claimers.includes(currentUser);
           const row = document.createElement('div');
-          row.className = 'p-3.5 flex items-center justify-between gap-2';
+          row.className = `p-3.5 flex items-center justify-between gap-3 transition ${isMine ? 'bg-terracotta-50/50' : 'bg-white'}`;
+
+          let statusHtml = '';
+          if (claimers.length === 0) {
+            statusHtml = `<span class="text-[11px] text-stone-400">פנוי לשיוך</span>`;
+          } else if (claimers.length === 1) {
+            statusHtml = `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">של ${escapeHtml(claimers[0])}</span>`;
+          } else {
+            const perPerson = (price / claimers.length).toFixed(1);
+            statusHtml = `<span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">משותף (${claimers.length}): ${escapeHtml(claimers.join(', '))} • ${perPerson} ₪</span>`;
+          }
+
           row.innerHTML = `
-            <div>
-              <div class="font-bold text-sm">${item.name} — <span class="font-mono">${Number(item.price).toFixed(2)} ₪</span></div>
-              <div class="text-xs text-stone-500">${claimers.length ? 'של: ' + claimers.join(', ') : 'פנוי'}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-baseline gap-2">
+                <span class="font-bold text-sm text-charcoal truncate">${escapeHtml(item.name)}</span>
+                <span class="font-mono text-xs font-bold text-stone-600 shrink-0">${price.toFixed(2)} ₪</span>
+              </div>
+              <div class="mt-1">${statusHtml}</div>
             </div>
-            <button type="button" onclick="window.toggleClaim(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold ${mine ? 'bg-terracotta-500 text-white' : 'bg-charcoal text-white'}">
-              ${mine ? '✓ שלי' : 'שלי'}
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="window.openSplitModal(${idx})" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-700 transition">
+                חלק 👥
+              </button>
+              <button type="button" onclick="window.toggleClaimItem(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+                isMine ? 'bg-terracotta-500 text-white' : 'bg-charcoal text-white hover:bg-stone-800'
+              }">
+                ${isMine ? '✓ שלי' : 'שלי'}
+              </button>
+            </div>
           `;
-          list.appendChild(row);
+          listContainer.appendChild(row);
         });
 
-        document.getElementById('myTotalDisplay').textContent = `${myTotal.toFixed(2)} ₪`;
-      }
+        const splitUnclaimed = document.getElementById('splitUnclaimedToggle').checked;
+        const activeDinersForSplit = Object.keys(dinerSubtotals).filter(d => dinerSubtotals[d] > 0 || d === currentUser);
+        if (splitUnclaimed && unclaimedSum > 0 && activeDinersForSplit.length > 0) {
+          const extraPerDiner = unclaimedSum / activeDinersForSplit.length;
+          activeDinersForSplit.forEach(d => (dinerSubtotals[d] = (dinerSubtotals[d] || 0) + extraPerDiner));
+        }
 
-      window.shareSummaryToWhatsApp = function () {
-        const totals = {};
-        state.items.forEach(it => {
-          const c = it.claimedBy || [];
-          if (!c.length) return;
-          const share = (parseFloat(it.price) || 0) / c.length;
-          c.forEach(name => (totals[name] = (totals[name] || 0) + share));
+        document.getElementById('claimedTotalText').textContent = `${claimedTotal.toFixed(0)} ₪`;
+        document.getElementById('grandTotalText').textContent = `${grandTotal.toFixed(0)} ₪`;
+        document.getElementById('unclaimedBadge').textContent = unclaimedCount > 0 ? `נותרו ${unclaimedCount} פריטים` : 'הכל שויך ✓';
+        const pct = grandTotal > 0 ? Math.min(100, Math.round((claimedTotal / grandTotal) * 100)) : 0;
+        document.getElementById('claimProgressBar').style.width = `${pct}%`;
+
+        const mySub = currentUser ? (dinerSubtotals[currentUser] || 0) : 0;
+        const myTip = mySub * (tipPercent / 100);
+        const myTotal = mySub + myTip;
+
+        document.getElementById('tipPercentLabel').textContent = tipPercent;
+        document.getElementById('mySubtotalText').textContent = `${mySub.toFixed(2)} ₪`;
+        document.getElementById('myTipText').textContent = `${myTip.toFixed(2)} ₪`;
+        document.getElementById('myGrandTotalText').textContent = `${myTotal.toFixed(2)} ₪`;
+
+        const allBreakdown = document.getElementById('allDinersBreakdown');
+        allBreakdown.innerHTML = '';
+        Object.entries(dinerSubtotals).forEach(([diner, sub]) => {
+          if (sub <= 0) return;
+          const tot = sub * (1 + tipPercent / 100);
+          const div = document.createElement('div');
+          div.className = 'flex justify-between py-1 border-b border-stone-50';
+          div.innerHTML = `<span class="font-semibold text-charcoal">${escapeHtml(diner)}</span><span class="font-mono font-bold text-stone-700">${tot.toFixed(2)} ₪</span>`;
+          allBreakdown.appendChild(div);
         });
-        const lines = [`סיכום ${state.venue}:`];
-        Object.entries(totals).forEach(([k, v]) => lines.push(`• ${k}: ${v.toFixed(2)} ₪`));
-        lines.push(window.location.href);
-        window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
       };
 
+      window.shareSummaryToWhatsApp = function () {
+        const shareUrl = window.location.href;
+        const splitUnclaimed = document.getElementById('splitUnclaimedToggle').checked;
+        let unclaimedSum = 0;
+        const dinerSubtotals = {};
+
+        tableState.items.forEach(item => {
+          const price = parseFloat(item.price) || 0;
+          const claimers = Array.isArray(item.claimedBy) ? item.claimedBy : [];
+          if (claimers.length > 0) {
+            const share = price / claimers.length;
+            claimers.forEach(c => (dinerSubtotals[c] = (dinerSubtotals[c] || 0) + share));
+          } else {
+            unclaimedSum += price;
+          }
+        });
+
+        const activeDiners = Object.keys(dinerSubtotals);
+        if (splitUnclaimed && unclaimedSum > 0 && activeDiners.length > 0) {
+          const extra = unclaimedSum / activeDiners.length;
+          activeDiners.forEach(d => (dinerSubtotals[d] += extra));
+        }
+
+        let lines = [`🧾 *סיכום ביספליט — ${tableState.venue}*`];
+        if (tipPercent > 0) lines.push(`(כולל ${tipPercent}% טיפ)`);
+        lines.push('');
+
+        Object.entries(dinerSubtotals).forEach(([diner, sub]) => {
+          const tot = sub * (1 + tipPercent / 100);
+          lines.push(`• *${diner}*: ${tot.toFixed(2)} ₪`);
+        });
+
+        if (tableState.paymentLink) {
+          lines.push('');
+          lines.push(`💳 להעברה: ${tableState.paymentLink}`);
+        }
+
+        lines.push('');
+        lines.push(`לעדכון או צפייה בחשבונית: ${shareUrl}`);
+        window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('
+'))}`, '_blank');
+      };
+
+      window.copyPaymentInfo = function () {
+        navigator.clipboard?.writeText(tableState.paymentLink || '');
+        showToast('פרטי ההעברה הועתקו!');
+      };
+
+      // ==================== SETUP MODAL ====================
       window.openSetupModal = function () {
         document.getElementById('cfgGeminiKey').value = localStorage.getItem('bisplit_gemini_key') || '';
         document.getElementById('setupModal').classList.remove('hidden');
@@ -469,21 +1257,40 @@
         document.getElementById('setupModal').classList.add('hidden');
       };
 
-      window.saveGeminiKey = function () {
-        const val = document.getElementById('cfgGeminiKey').value.trim();
-        if (val) localStorage.setItem('bisplit_gemini_key', val);
-        else localStorage.removeItem('bisplit_gemini_key');
+      window.saveAdvancedConfig = function () {
+        const gKey = document.getElementById('cfgGeminiKey').value.trim();
+        if (gKey) {
+          localStorage.setItem('bisplit_gemini_key', gKey);
+          document.getElementById('ocrEngineBadge').textContent = 'OCR + Gemini AI';
+        } else {
+          localStorage.removeItem('bisplit_gemini_key');
+          document.getElementById('ocrEngineBadge').textContent = 'OCR מובנה';
+        }
         window.closeSetupModal();
-        showToast('נשמר');
+        showToast('ההגדרות נשמרו');
       };
+
+      window.clearAdvancedConfig = function () {
+        localStorage.removeItem('bisplit_gemini_key');
+        document.getElementById('cfgGeminiKey').value = '';
+        document.getElementById('ocrEngineBadge').textContent = 'OCR מובנה';
+        showToast('ההגדרות אופסו');
+      };
+
+      // ==================== BOOT ====================
+      if (localStorage.getItem('bisplit_gemini_key')) {
+        document.getElementById('ocrEngineBadge').textContent = 'OCR + Gemini AI';
+      }
+      renderSavedGroups();
 
       const h = window.location.hash || '';
       if (h.startsWith('#s=')) {
-        try {
-          state = decodeHash(h.slice(3));
+        const decoded = decodeStateFromHash(h.slice(3));
+        if (decoded && Array.isArray(decoded.items)) {
+          tableState = decoded;
           window.showGuestView();
           return;
-        } catch (e) {}
+        }
       }
       renderCreatorItems();
     })();
